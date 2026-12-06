@@ -1,0 +1,462 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZHU LIYU · A206734 — SiramIQ e-Portfolio</title>
+<meta name="description" content="e-Portfolio for TTTM2213 Mobile Application Programming: five labs and two projects built around SDG 6, Clean Water and Sanitation.">
+<style>
+  :root{
+    --ink:#0E2230;
+    --muted:#5C7280;
+    --line:#D8E3E8;
+    --bg:#F7FAFB;
+    --surface:#FFFFFF;
+    --accent:#0E7C86;
+    --accent-soft:#E3F2F3;
+    --warn:#B4552B;
+    --max:1080px;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{animation:none !important; transition:none !important}
+  }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  /* ---------- sticky nav ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:20;
+    background:rgba(247,250,251,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;gap:8px;height:58px}
+  .brand{font-weight:700;letter-spacing:.02em;margin-right:auto}
+  .brand span{color:var(--muted);font-weight:500}
+  nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+  nav a{
+    display:block;padding:8px 12px;border-radius:999px;
+    text-decoration:none;color:var(--muted);font-size:14px;font-weight:600;
+    transition:background .18s ease,color .18s ease;
+  }
+  nav a:hover{background:var(--accent-soft);color:var(--accent)}
+  nav a[aria-current="true"]{background:var(--accent);color:#fff}
+  @media (max-width:720px){
+    .nav-inner{height:auto;padding:10px 0;flex-wrap:wrap}
+    nav ul{width:100%;overflow-x:auto;padding-bottom:2px}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:14px 0 10px;letter-spacing:-.01em}
+  .lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 26px}
+  .facts{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14px;color:var(--muted)}
+  .facts b{color:var(--ink);font-weight:600}
+  .sdg{
+    margin-top:28px;display:inline-flex;align-items:center;gap:12px;
+    background:var(--accent-soft);border:1px solid #C9E6E8;border-radius:var(--radius);
+    padding:12px 16px;font-size:14px;
+  }
+  .sdg .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+
+  /* ---------- sections ---------- */
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+  h2{font-size:26px;margin:0;letter-spacing:-.01em}
+  .sec-head .count{font-size:13px;color:var(--muted)}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+  article.card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  article.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(14,34,48,.08)}
+  .card-body{padding:20px 20px 0}
+  .tagline{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h3{font-size:19px;margin:8px 0 6px}
+  .card-body p{margin:0 0 14px;color:var(--muted);font-size:15px}
+  .video{position:relative;aspect-ratio:16/9;background:#0B1D26}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video.pending{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:var(--accent-soft);color:var(--accent)}
+  .video.pending .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .video.pending .v{font-size:13px;color:var(--muted)}
+  .reflection{padding:16px 20px 20px}
+  .reflection .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  .reflection p{margin:0;font-size:14.5px;color:var(--ink)}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;padding:0 20px 20px;margin-top:auto}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    padding:9px 14px;border-radius:10px;font-size:14px;font-weight:600;
+    border:1px solid var(--line);color:var(--ink);background:var(--surface);
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0B6871;color:#fff}
+
+  /* ---------- reflection / skills / resources ---------- */
+  .prose{max-width:70ch}
+  .prose p{margin:0 0 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+  .chips li{
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px;font-size:14px;color:var(--ink);
+  }
+  .res{list-style:none;padding:0;margin:0;max-width:70ch}
+  .res li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .res li:last-child{border-bottom:0}
+  .res .mono{font-size:12px;color:var(--muted);margin-left:6px}
+
+  footer{padding:34px 0 46px;color:var(--muted);font-size:14px}
+  footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">SiramIQ <span>· e-Portfolio</span></div>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#labs">Labs</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#reflection">Reflection</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HOME ================= -->
+  <section id="home" class="hero">
+    <div class="wrap">
+      <p class="kicker">TTTM2213 Mobile Application Programming · Project 2</p>
+      <h1>ZHU LIYU · A206734</h1>
+      <p class="lede">
+        One Android app, built from Lab 1 to Project 2: an irrigation ledger that measures water
+        instead of guessing it. Nine screens, a local database, a live weather call, a GPS stamp
+        and a shared village wall.
+      </p>
+      <p class="facts">
+        <span><b>Matric</b> A206734</span>
+        <span><b>Programme</b> Bachelor of Computer Science</span>
+        <span><b>Instructor</b> Dr Rimaniza</span>
+        <span><b>Year</b> 2026</span>
+      </p>
+      <p class="sdg">
+        <span class="dot" aria-hidden="true"></span>
+        <span><b>SDG 6 — Clean Water and Sanitation.</b> Agriculture is the largest freshwater user on
+        earth, so a few per cent saved at plot level is not a rounding error at catchment level.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= LABS ================= -->
+  <section id="labs">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Labs</h2>
+        <span class="count">Lab 1–5 · the building blocks</span>
+      </div>
+
+      <div class="grid">
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/yD3iXB9aW04" title="Lab 1 — UI demo" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Lab 1 · UI</span>
+            <h3>Compose layout from scratch</h3>
+            <p>Rebuilt the home screen with Column, Row and Modifier: a greeting card, a water total and three metrics.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Reflection</span>
+            <p>The hardest part was not the styling but the hierarchy — deciding which composable owns
+            the padding. Once I moved sizes into one place, the screen stopped fighting me.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/bTsvdpU72Pg" title="Lab 2 — Interaction demo" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Lab 2 · Interaction</span>
+            <h3>Input, state and validation</h3>
+            <p>A watering form that accepts only digits, shows an inline error, and clears itself after a successful save.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Reflection</span>
+            <p>I learned that a controlled field is a loop: the value lives outside the TextField and every
+            keystroke goes back through the ViewModel. Keyboard filtering plus a second check in the
+            model caught input I did not expect.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/qucEovrhau4" title="Lab 3 — Material Design demo" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Lab 3 · Material Design</span>
+            <h3>A colour scheme generated from one seed</h3>
+            <p>Material 3 theme built from a single green seed colour, with light, dark and contrast variants.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Reflection</span>
+            <p>Generating a scheme is easy; using it consistently is not. I stopped hard-coding colours and
+            moved every surface to a theme token, which is why dark mode worked later without extra work.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/k0EeMeDvuBs" title="Lab 4 — Navigation demo" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Lab 4 · Navigation</span>
+            <h3>Routes, arguments and one shared ViewModel</h3>
+            <p>NavHost with typed routes; the detail screen receives only an entry id and looks the object up.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Reflection</span>
+            <p>Passing an id instead of the whole object felt like extra work until I understood that the
+            back stack survives process death while objects do not. The route is the durable part.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/SftmNahNW7Y" title="Lab 5 — Room demo" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Lab 5 · Room</span>
+            <h3>Data that survives the process</h3>
+            <p>Entity, DAO and database; the list is a Flow that re-emits whenever the table changes.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Reflection</span>
+            <p>Seeing a record still there after a force-stop was the moment the app stopped feeling like a
+            demo. The Flow also removed every "refresh" button I had written.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Projects</h2>
+        <span class="count">Project 1 → Project 2</span>
+      </div>
+
+      <div class="grid">
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/wefGgOTfnM8" title="Project 1 — VSR" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Project 1 · Lab 4 + working features</span>
+            <h3>SiramIQ: making irrigation water visible</h3>
+            <p>A six-screen app that turns every watering into a record and every record into feedback
+            against a weekly goal. State lives in one ViewModel, shared by every screen.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Lessons learned</span>
+            <p>Deriving numbers instead of storing them (the per-plot totals) removed a whole class of bugs.
+            The brief ruled out persistence, so the app forgot everything on restart — which turned out to be
+            the perfect setup for Project 2.</p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/Julian0771/A206734_ZhuLiyu_Rimaniza_Project1" target="_blank" rel="noopener">View on GitHub</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="video">
+            <iframe src="https://www.youtube.com/embed/3eZW33i_F1M" title="Project 2 — VSR" loading="lazy"
+                    allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="card-body">
+            <span class="tagline">Project 2 · Lab 5 + 2 screens + API + sensors + cloud</span>
+            <h3>The same app, now connected</h3>
+            <p>Nine screens. Room keeps the ledger offline, Open-Meteo turns a GPS fix into a rain forecast,
+            and Firestore publishes saved water and leak reports to the whole village.</p>
+          </div>
+          <div class="reflection">
+            <span class="lbl">Lessons learned</span>
+            <p>The interesting work was not adding four libraries but deciding what each one owns: Room for
+            what only this phone knows, the API for what the sky knows, Firestore for what the village knows.
+            GPS is what connects the three. I also learned to treat every external input as a state —
+            a timed-out request or a refused permission must leave the screen usable, not blank.</p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/Julian0771/A206734_ZhuLiyu_Rimaniza_Project2" target="_blank" rel="noopener">View on GitHub</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REFLECTION ================= -->
+  <section id="reflection">
+    <div class="wrap">
+      <div class="sec-head"><h2>Reflection &amp; learning journey</h2></div>
+      <div class="prose">
+        <p>
+          Lab 1 taught me layout, and I thought the hard part was over. Lab 2 showed me that state is the
+          real subject: every field that lives in two places eventually disagrees with itself. By Lab 4 I
+          had stopped passing objects through routes and started passing ids, which is the first time I
+          designed for the process being killed rather than for the happy path.
+        </p>
+        <p>
+          Project 2 changed the kind of mistakes I made. With four external sources — a database, a network
+          call, a sensor and a cloud listener — most of the work went into what happens when one of them is
+          missing. A refused location permission, an expired import, a Firestore rule that denies writes:
+          each one now has a visible, usable state instead of a crash or a blank screen.
+        </p>
+        <p>
+          The SDG 6 theme kept the technical work honest. Every feature had to answer a question a smallholder
+          would actually ask — how much did I use, will it rain tomorrow, does my neighbour already know about
+          this leak — and anything that did not answer one of those questions did not go in.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head"><h2>Skills &amp; tech stack</h2></div>
+      <ul class="chips">
+        <li>Kotlin</li>
+        <li>Jetpack Compose</li>
+        <li>Material 3</li>
+        <li>Navigation Compose</li>
+        <li>ViewModel &amp; State</li>
+        <li>Coroutines &amp; Flow</li>
+        <li>Room + KSP</li>
+        <li>Retrofit + Gson</li>
+        <li>OkHttp</li>
+        <li>Firebase Firestore</li>
+        <li>Google Play services Location</li>
+        <li>Gradle version catalogs</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= RESOURCES ================= -->
+  <section id="resources">
+    <div class="wrap">
+      <div class="sec-head"><h2>Resources &amp; references</h2></div>
+      <ul class="res">
+        <li>
+          <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+          <span class="mono">rainfall forecast · CC BY 4.0 · no API key</span>
+        </li>
+        <li>
+          <a href="https://developer.android.com/jetpack/compose" target="_blank" rel="noopener">Android Developers — Jetpack Compose</a>
+          <span class="mono">layout, state, navigation</span>
+        </li>
+        <li>
+          <a href="https://firebase.google.com/docs/firestore" target="_blank" rel="noopener">Firebase — Cloud Firestore</a>
+          <span class="mono">realtime listeners, security rules</span>
+        </li>
+        <li>
+          <a href="https://developer.android.com/develop/sensors-and-location/location" target="_blank" rel="noopener">Android — Location services</a>
+          <span class="mono">runtime permissions, fused provider</span>
+        </li>
+        <li>
+          AI assistance acknowledged: DeepSeek Harness was used for scaffolding, review and documentation.
+          Every design decision in the repository's <span class="mono">DECISIONS.md</span> is mine.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>ZHU LIYU · A206734 · 2026</span>
+    <span>TTTM2213 Mobile Application Programming</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---- 1. 没填 YouTube ID 之前，把 iframe 换成一块占位面板 ----
+  // 页面源码里仍然是真正的 <iframe>，只是 src 里还带着 yD3iXB9aW04 这种占位符。
+  // 替换成真实 ID 后，脚本不再接管，iframe 正常工作。
+  var EMBED = 'https://www.youtube.com/embed/';
+  document.querySelectorAll('.video iframe').forEach(function (f) {
+    var m = (f.getAttribute('src') || '').match(/embed\/(.*)$/);
+    var id = m ? m[1] : '';
+    if (!id || id.indexOf('__') === 0) {
+      var box = f.parentElement;
+      box.classList.add('pending');
+      box.innerHTML =
+        '<span class="k">Video slot</span>' +
+        '<span class="v">' + (id.replace(/__/g, '') || 'video') + ' · YouTube link pending</span>';
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', 'YouTube video not linked yet');
+    }
+  });
+
+  // ---- 2. 滚动时高亮当前所在的分区 ----
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a[href^="#"]'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var index = sections.indexOf(entry.target);
+        links.forEach(function (a, i) {
+          if (i === index) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (s) { if (s) observer.observe(s); });
+  }
+})();
+</script>
+
+</body>
+</html>
+
+
