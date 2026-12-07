@@ -75,6 +75,7 @@
 
   function readScroll() {
     scrollFrame = 0;
+    syncReveals();
     if (!header) return;
 
     var total = doc.documentElement.scrollHeight;
@@ -101,79 +102,74 @@
     if (!scrollFrame) scrollFrame = raf(readScroll);
   }
 
-  if (header) {
-    window.addEventListener("scroll", scheduleRead, { passive: true });
-    window.addEventListener("resize", scheduleRead, { passive: true });
-    window.addEventListener("hashchange", scheduleRead);
-    if (bar) header.style.setProperty("--read-progress", 0);
-    readScroll();
-  }
-
   /* the pill has to be measured after the webfonts settle */
   window.addEventListener("resize", schedulePill, { passive: true });
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(schedulePill);
   window.addEventListener("load", schedulePill);
 
   /* ------------------------------------------------------------------ *
-   * 2. Reveal on approach — content is visible by default, this only
-   *    adds a short fade for elements that come up from below the fold.
+   * 2. Repeatable scroll motion, with room between entry and exit lines.
    * ------------------------------------------------------------------ */
   var revealables = doc.querySelectorAll(
     ".sec-head, .card, .chips li, .res li, .prose p"
   );
 
-  if (revealables.length) {
-    var counters = [];
-    var mark = function (el, index) {
-      el.setAttribute("data-reveal", "");
-      el.style.setProperty("--i", Math.min(index, 6));
-    };
+  function syncReveals() {
+    if (!canMove()) return;
 
-    // stagger siblings inside the same parent, so grids cascade
-    Array.prototype.forEach.call(revealables, function (el) {
-      var parent = el.parentNode;
-      var slot = -1;
-      for (var i = 0; i < counters.length; i++) {
-        if (counters[i].parent === parent) { slot = i; break; }
+    var height = root.clientHeight;
+    var headerHeight = header ? header.offsetHeight : 0;
+    var lowerEntry = height * 0.78;
+    var lowerExit = height * 0.87;
+    var upperEntry = headerHeight + (height - headerHeight) * 0.15;
+    var upperExit = headerHeight + (height - headerHeight) * 0.07;
+    var changes = [];
+
+    // Measure the whole batch before changing styles. The gap between the
+    // lines keeps a small scroll reversal from replaying the same entrance.
+    revealables.forEach(function (el) {
+      var box = el.getBoundingClientRect();
+      var state = el.getAttribute("data-reveal");
+      var next = state;
+
+      if (box.top >= lowerExit) {
+        next = "below";
+      } else if (box.bottom <= upperExit) {
+        next = "above";
+      } else if (box.top <= lowerEntry && box.bottom >= upperEntry) {
+        next = state === "below" || state === "above" ? "in-from-" + state : state || "still";
+      } else if (!state) {
+        next = box.top > lowerEntry ? "below" : "above";
       }
-      if (slot === -1) {
-        counters.push({ parent: parent, n: 0 });
-        slot = counters.length - 1;
-      }
-      mark(el, counters[slot].n);
-      counters[slot].n++;
+
+      if (next !== state) changes.push({ element: el, state: next });
     });
 
-    if ("IntersectionObserver" in window && canMove()) {
-      var io = new IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-          if (!entries[i].isIntersecting) continue;
-          entries[i].target.classList.add("is-in");
-          io.unobserve(entries[i].target);
-        }
-      // trigger slightly *before* the element enters the viewport, so the
-      // reader never sees a solid element blink out and fade back in
-      }, { rootMargin: "0px 0px 8% 0px", threshold: 0 });
+    changes.forEach(function (change) {
+      change.element.setAttribute("data-reveal", change.state);
+    });
+  }
 
-      Array.prototype.forEach.call(revealables, function (el) { io.observe(el); });
-
-      var settle = function () {
-        if (canMove()) return;
-        Array.prototype.forEach.call(revealables, function (el) {
-          el.classList.add("is-in");
-          io.unobserve(el);
-        });
-      };
-      if (reduceMotion.addEventListener) {
-        reduceMotion.addEventListener("change", settle);
-      } else if (reduceMotion.addListener) {
-        reduceMotion.addListener(settle);
-      }
+  function updateRevealPreference() {
+    if (canMove()) {
+      scheduleRead();
     } else {
-      Array.prototype.forEach.call(revealables, function (el) {
-        el.classList.add("is-in");
-      });
+      revealables.forEach(function (el) { el.removeAttribute("data-reveal"); });
     }
+  }
+
+  if (reduceMotion.addEventListener) {
+    reduceMotion.addEventListener("change", updateRevealPreference);
+  } else if (reduceMotion.addListener) {
+    reduceMotion.addListener(updateRevealPreference);
+  }
+
+  if (header || revealables.length) {
+    window.addEventListener("scroll", scheduleRead, { passive: true });
+    window.addEventListener("resize", scheduleRead, { passive: true });
+    window.addEventListener("hashchange", scheduleRead);
+    window.addEventListener("pageshow", scheduleRead);
+    readScroll();
   }
 
   /* ------------------------------------------------------------------ *

@@ -550,10 +550,12 @@ article.card {
   transition:
     transform 220ms var(--ease),
     box-shadow 220ms var(--ease),
-    border-color 220ms var(--ease);
+    border-color 220ms var(--ease),
+    translate var(--reveal-time, 0ms) var(--reveal-ease, ease) var(--reveal-wait, 0ms),
+    scale var(--reveal-time, 0ms) var(--reveal-ease, ease) var(--reveal-wait, 0ms);
 }
 
-/* the top rule that fills in on hover */
+/* The same rule catches the light on entry and fills in on hover. */
 .card::after {
   content: "";
   position: absolute;
@@ -565,7 +567,7 @@ article.card {
   transform: scaleX(.16);
   opacity: .62;
   pointer-events: none;
-  transition: transform 320ms var(--ease-out), opacity 260ms var(--ease);
+  transition: transform 260ms var(--ease-out), opacity 260ms var(--ease);
 }
 
 /* soft light that follows the pointer across a card (--px/--py from script.js) */
@@ -712,7 +714,7 @@ h3 {
   background: var(--surface);
   padding: 6px 11px;
   font-size: .9rem;
-  transition: transform 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), background 180ms var(--ease);
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), background 180ms var(--ease), translate 460ms var(--ease);
 }
 .chips li:hover {
   transform: translateY(-2px);
@@ -731,7 +733,7 @@ h3 {
   position: relative;
   border-bottom: 1px solid var(--rule);
   padding: 9px 0;
-  transition: padding-inline-start 200ms var(--ease);
+  transition: padding-inline-start 200ms var(--ease), translate 460ms var(--ease);
 }
 .res li:last-child { border-bottom: 0; padding-bottom: 0; }
 .res a { font-weight: 650; }
@@ -793,11 +795,7 @@ footer .row span:first-child { color: var(--ink); font-weight: 700; }
 .to-top svg { width: 18px; height: 18px; display: block; }
 
 /* ------------------------------------------------------ 10. reveal + motion */
-/* Nothing on this page starts hidden. script.js adds .is-in to an element a
-   moment before it scrolls into view, and only then does a one-shot
-   animation play from faded to solid. If the script never runs, no element
-   is ever given .is-in and everything simply stays where it is, visible. */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
 
   /* --- hero choreography: one shot, top of the fold --- */
   .kicker::before { animation: line-in 700ms var(--ease-out) 120ms backwards; }
@@ -825,14 +823,60 @@ footer .row span:first-child { color: var(--ink); font-weight: 700; }
     to { transform: translateX(-50%); }
   }
 
-  [data-reveal].is-in {
-    animation: reveal 640ms var(--ease-out) backwards;
-    animation-delay: calc(var(--i, 0) * 60ms);
+  /* The content stays fully opaque. Items at the edge are poised to enter
+     from that side, and the top rule carries the stagger across each card. */
+  [data-reveal="above"],
+  [data-reveal="in-from-above"] { --reveal-direction: -1; }
+
+  :where([data-reveal]:not(.card)) {
+    transition: translate 460ms var(--ease);
   }
-  .sec-head.is-in::after { animation: line-in 700ms var(--ease-out) 160ms backwards; }
-  @keyframes reveal {
-    from { opacity: 0; translate: 0 14px; }
-    to { opacity: 1; translate: 0 0; }
+  [data-reveal]:not(.card):is([data-reveal="above"], [data-reveal="below"]) {
+    translate: 0 calc(7px * var(--reveal-direction, 1));
+  }
+  .sec-head[data-reveal^="in-"]::after {
+    animation: line-in 680ms var(--ease) 90ms backwards;
+  }
+
+  .card[data-reveal] {
+    --reveal-time: 820ms;
+    --reveal-ease: cubic-bezier(.3, .68, .28, 1);
+    --reveal-wait: var(--card-beat, 0ms);
+  }
+  .card:is([data-reveal="above"], [data-reveal="below"]) {
+    --reveal-time: 340ms;
+    --reveal-ease: var(--ease);
+    --reveal-wait: 0ms;
+    translate: 0 calc(25px * var(--reveal-direction, 1));
+    scale: .98;
+  }
+  .card:is([data-reveal="above"], [data-reveal="below"]):not(:hover, :focus-within)::after {
+    transform: scaleX(.06);
+    opacity: .35;
+  }
+  .card[data-reveal^="in-"]::after {
+    animation: card-rule-in 760ms var(--ease) calc(var(--card-beat, 0ms) + 60ms) backwards;
+  }
+
+  .card > .card-body  { --layer-delay: 0ms;   --layer-travel: 14px; }
+  .card > .video      { --layer-delay: 60ms;  --layer-travel: 18px; }
+  .card > .reflection { --layer-delay: 120ms; --layer-travel: 12px; }
+  .card > .actions    { --layer-delay: 180ms; --layer-travel: 9px; }
+  .card[data-reveal^="in-"] > :is(.card-body, .video, .reflection, .actions) {
+    animation: card-layer-in 650ms var(--ease) backwards;
+    animation-delay: calc(var(--card-beat, 0ms) + var(--layer-delay));
+  }
+  @media (min-width: 571px) {
+    .grid > .card:nth-child(even) { --card-beat: 60ms; }
+  }
+
+  @keyframes card-rule-in {
+    from { transform: scaleX(.06); opacity: .35; }
+    65% { transform: scaleX(1); opacity: 1; }
+  }
+  @keyframes card-layer-in {
+    from { translate: 0 calc(var(--layer-travel) * var(--reveal-direction, 1)); }
+    to { translate: 0 0; }
   }
 
   /* ambient loops rest while the hero is scrolled away (class from script.js) */
@@ -947,11 +991,8 @@ footer .row span:first-child { color: var(--ink); font-weight: 700; }
   *,
   *::before,
   *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    transition-delay: 0ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
   .hero-art { transform: none; }
