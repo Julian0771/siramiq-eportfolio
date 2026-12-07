@@ -541,7 +541,7 @@ article.card {
   min-width: 0;
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 3;
+  grid-row: span 4;
   row-gap: 0;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -655,7 +655,7 @@ h3 {
   background-color: var(--wash);
   background-image: linear-gradient(180deg, rgba(255, 249, 237, .55), transparent 42%);
 }
-#projects .card { grid-row: span 4; }
+#projects .card { grid-row: span 5; }
 
 .actions {
   display: flex;
@@ -862,7 +862,7 @@ footer .row span:first-child { color: var(--ink); font-weight: 700; }
   .card > .video      { --layer-delay: 60ms;  --layer-travel: 18px; }
   .card > .reflection { --layer-delay: 120ms; --layer-travel: 12px; }
   .card > .actions    { --layer-delay: 180ms; --layer-travel: 9px; }
-  .card[data-reveal^="in-"] > :is(.card-body, .video, .reflection, .actions) {
+  .card[data-reveal^="in-"] > :is(.card-body, .video, .yt-fallback, .reflection, .actions) {
     animation: card-layer-in 650ms var(--ease) backwards;
     animation-delay: calc(var(--card-beat, 0ms) + var(--layer-delay));
   }
@@ -1106,4 +1106,33 @@ footer .row span:first-child { color: var(--ink); font-weight: 700; }
   margin-right: 4px;
 }
 
+/* ---------------------------------------------- fallback link under player */
+.yt-fallback {
+  margin: 0;
+  padding: 8px 18px 2px;
+  font-size: .78rem;
+  line-height: 1.45;
+  letter-spacing: .01em;
+}
+.yt-fallback a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1px;
+  transition: color 180ms var(--ease), border-color 180ms var(--ease);
+}
+.yt-fallback a:hover,
+.yt-fallback a:focus-visible {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
